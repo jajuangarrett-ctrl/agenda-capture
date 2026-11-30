@@ -1,3 +1,7 @@
+# 0.11.4
+
+- Print and save objectives as ordinary numbered agenda rows, with no Objective label or Open objective button. Keep the controls in Agenda Center itself.
+
 # 0.11.3
 
 - On mobile, **Save PDF** creates the full Letter-size agenda locally and saves it to **Agenda Exports** inside your agenda folder. Open the file in Obsidian or use **Share / Print** if the device exposes file sharing. Desktop printing is unchanged.

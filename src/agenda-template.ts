@@ -43,16 +43,14 @@ export const AGENDA_DOCUMENT_CSS = `
   .ag-sheet .ag-number { position: absolute; top: 11px; left: 10px; }
   .ag-sheet .ag-slides { display: inline-block; }
   .ag-sheet .ag-footer { break-inside: avoid; }
-  .ag-sheet :is(.ag-complete, .ag-objective-open) { display: none !important; }
-  .ag-sheet .ag-print-objective { display: inline; margin-left: 8px; color: #577087; font: 8pt Arial, sans-serif; }
+  .ag-sheet :is(.ag-complete, .ag-objective-label, .ag-objective-open) { display: none !important; }
 }
-@media screen { .ag-print-objective { display: none; } }
 `;
 
 export function agendaMarkup(agenda: PublishedAgendaMember, title: string, month: string): string {
   return `<section class="ag-sheet"><header class="ag-banner"><p class="ag-brand">Student Support Services</p><div class="ag-heading-line"><h2 class="ag-title">${escapeHtml(title)}</h2><span class="ag-date">${escapeHtml(month)}</span></div></header><div class="ag-body"><div class="ag-section">AGENDA</div><div class="ag-list">${agenda.tasks.map((task, index) => {
     const display = itemPresentation(task.title);
-    return `<article class="ag-row${display.slideUrl ? ' has-slides' : ''}" data-key="${escapeHtml(task.key)}"><span class="ag-number">${index + 1}</span><span class="ag-row-text">${escapeHtml(display.title)}${task.source === 'objective' ? '<span class="ag-print-objective">Objective</span>' : ''}</span>${display.slideUrl ? `<a class="ag-slides" href="${escapeHtml(display.slideUrl)}" target="_blank" rel="noopener noreferrer">SLIDE DECK</a>` : ''}</article>`;
+    return `<article class="ag-row${display.slideUrl ? ' has-slides' : ''}" data-key="${escapeHtml(task.key)}"><span class="ag-number">${index + 1}</span><span class="ag-row-text">${escapeHtml(display.title)}</span>${display.slideUrl ? `<a class="ag-slides" href="${escapeHtml(display.slideUrl)}" target="_blank" rel="noopener noreferrer">SLIDE DECK</a>` : ''}</article>`;
   }).join('') || '<p>No open agenda items.</p>'}</div></div><footer class="ag-footer"><span>${escapeHtml(title.replace(/ Agenda$/, ''))}</span><span>${escapeHtml(month)} <span class="ag-page-number"></span></span></footer></section>`;
 }
 

@@ -72,6 +72,8 @@ try {
   await page.addScriptTag({content:outputFiles[0].text});
   await page.getByRole('textbox',{name:'Agenda title'}).fill('Test / Meeting Agenda');
   await page.getByRole('textbox',{name:'Meeting date'}).fill('November 2026');
+  assert.equal(await page.getByRole('button',{name:/^Open objective:/}).count(),3,'Objective links remain available on screen');
+  assert.equal(await page.locator('.ag-objective-label').count(),3,'Source labels remain available on screen');
   const save=page.getByRole('button',{name:'Save PDF',exact:true});
   await save.tap();
   await page.getByRole('button',{name:'Open PDF',exact:true}).waitFor();
@@ -86,8 +88,7 @@ try {
   assert.ok(contents.includes('Test / Meeting Agenda'));
   assert.ok(contents.includes('November 2026'));
   assert.ok(contents.includes('END-OVERSIZED-ROW'));
-  assert.ok(!contents.includes('Open objective'));
-  assert.equal((contents.match(/\bObjective\b/g)||[]).length,3);
+  assert.doesNotMatch(contents, /\bobjective\b|Mark complete/i, 'PDF omits source labels and screen-only controls');
   assert.deepEqual(contents.match(/ITEM-\d{2}/g),Array.from({length:26},(_,i)=>'ITEM-'+String(i+1).padStart(2,'0')));
   assert.ok(await page.evaluate(()=>window.prints===0),'Mobile bypasses window.print');
   assert.match(execFileSync('pdfinfo',['-url',path],{encoding:'utf8'}),/https:\/\/example\.test\/slides/);

@@ -121,7 +121,6 @@ export async function buildAgendaPdf(doc: Document, agenda: PublishedAgendaMembe
     ensureRoom(25);
     await draw(`${index + 1}.`, MARGIN, top, 11, NAVY);
     for (const text of lines) await line(text, x, 11);
-    if (task.source === 'objective') await line('Objective', x, 9, MUTED);
     if (item.slideUrl) {
       const label = 'Slide deck';
       ensureRoom(16);

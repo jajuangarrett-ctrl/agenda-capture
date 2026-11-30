@@ -27,6 +27,7 @@ try {
       if (scenario === 'oversized-row') tasks[20].title += ' END-OVERSIZED-ROW';
       // Stubbing only the host dialog keeps the plugin's exact print-gathering path.
       window.print = () => {};
+      document.querySelector('main').innerHTML += '<span class="ag-objective-label">Objective</span><button class="ag-objective-open">Open objective</button><button class="ag-complete">Mark complete</button>';
       if (!window.fixture.printAgendaInPlace(document, window, { tasks }, 'Synthetic Meeting Agenda', 'November 2026')) throw new Error('Print setup failed');
     }, scenario);
     const path = join(dir, scenario + '.pdf');
@@ -34,10 +35,9 @@ try {
     const contents = execFileSync('pdftotext', [path, '-'], {encoding:'utf8'});
     assert.ok(contents.includes('Synthetic Meeting Agenda'));
     assert.ok(!contents.includes('dashboard chrome'));
-    assert.ok(!contents.includes('Open objective'));
+    assert.doesNotMatch(contents, /\bobjective\b|Mark complete/i, 'Print omits source labels and screen-only controls');
     if (scenario === 'empty') assert.ok(contents.includes('No open agenda items.'));
     else {
-      assert.equal((contents.match(/\bObjective\b/g) || []).length, 3, 'The three objective rows are labeled without the screen-only buttons');
       const expected = Array.from({length: 26}, (_, i) => `ITEM-${String(i+1).padStart(2, '0')}`);
       assert.deepEqual(contents.match(/ITEM-\d{2}/g), expected, 'Every agenda row is included exactly once in order, including the last three objective rows');
     }
