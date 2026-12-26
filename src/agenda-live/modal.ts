@@ -21,7 +21,7 @@ export class AgendaLiveModal extends Modal {
     const tools=new LiveAgendaTools(this.app,()=>this.plugin.settings.vaultSubfolder,(message)=>{this.plugin.refreshDashboard();this.updates.createEl("p",{text:message});},()=>!this.closed&&session.active);
     session=new CaptureLiveSession(this.audio,{state:(state,message)=>{this.status.setText(message);this.startButton.disabled=["connecting","connected","ending"].includes(state);this.muteButton.disabled=state!=="connected";this.endButton.disabled=!["connecting","connected"].includes(state);},transcript:(speaker,delta)=>{let line=this.transcript.lastElementChild as HTMLElement|null;if(!line||line.dataset.speaker!==speaker){line=this.transcript.createEl("p",{text:`${speaker}: `});line.dataset.speaker=speaker;}line.appendText(delta);},execute:(name,args)=>tools.execute(name,args)});this.session=session;
     const context=JSON.stringify({selected_agenda:this.selected(),local_date:new Date().toLocaleDateString("en-CA"),time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone});
-    await session.start(await captureKey(this.app,this.plugin.settings.openaiApiKey),"gpt-5.6-terra",context,{instructions:AGENDA_LIVE_INSTRUCTIONS,backendInstructions:agendaBackendInstructions,tools:AGENDA_LIVE_TOOLS,maxOutputTokens:2200});
+    await session.start(await captureKey(this.app,this.plugin.settings.openaiApiKey,this.plugin.settings.useEmailCaptureKey),"gpt-5.6-terra",context,{instructions:AGENDA_LIVE_INSTRUCTIONS,backendInstructions:agendaBackendInstructions,tools:AGENDA_LIVE_TOOLS,maxOutputTokens:2200});
   }
   onClose(){this.closed=true;this.session?.end();this.released();}
 }

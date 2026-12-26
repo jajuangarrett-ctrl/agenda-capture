@@ -3,6 +3,7 @@ import type AgendaCapturePlugin from "../main";
 
 export interface AgendaCaptureSettings {
   openaiApiKey: string;
+  useEmailCaptureKey: boolean;
   anthropicApiKey: string;
   vaultSubfolder: string;
   showAnotherAfterSave: boolean;
@@ -15,6 +16,7 @@ export interface AgendaCaptureSettings {
 
 export const DEFAULT_SETTINGS: AgendaCaptureSettings = {
   openaiApiKey: "",
+  useEmailCaptureKey: true,
   anthropicApiKey: "",
   vaultSubfolder: "05 People/Agenda Items",
   showAnotherAfterSave: true,
@@ -105,7 +107,16 @@ export class AgendaCaptureSettingTab extends PluginSettingTab {
     containerEl.createEl("h3", { text: "Voice transcription" });
 
     new Setting(containerEl)
-      .setName("OpenAI API key")
+      .setName("Use Email Capture OpenAI key")
+      .setDesc("Use the saved Email Capture key on this device for Record and Talk to capture. If unavailable, use this plugin’s key or Objective Manager’s existing key.")
+      .addToggle(t => t.setValue(this.plugin.settings.useEmailCaptureKey !== false)
+        .onChange(async value => {
+          this.plugin.settings.useEmailCaptureKey = value;
+          await this.plugin.saveSettings();
+        }));
+
+    new Setting(containerEl)
+      .setName("OpenAI API key (local fallback)")
       .setDesc("Used by Whisper to transcribe voice captures. Stored locally in plugin data.")
       .addText((t) => {
         t.inputEl.type = "password";

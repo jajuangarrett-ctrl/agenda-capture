@@ -75,7 +75,7 @@ export class CaptureModal extends Modal {
       },
       ready: () => !this.closed && !this.busy && !this.recording,
       save: async () => !!(await this.save(false))
-    }, () => captureKey(this.app, this.plugin.settings.openaiApiKey));
+    }, () => captureKey(this.app, this.plugin.settings.openaiApiKey, this.plugin.settings.useEmailCaptureKey));
 
     new Setting(contentEl).setName("Team member").addDropdown((d) => {
       roster.members
@@ -143,7 +143,7 @@ export class CaptureModal extends Modal {
     if (this.busy || this.voice?.active || !this.recordButton) return;
 
     if (!this.recording) {
-      const apiKey = await captureKey(this.app, this.plugin.settings.openaiApiKey);
+      const apiKey = await captureKey(this.app, this.plugin.settings.openaiApiKey, this.plugin.settings.useEmailCaptureKey);
       if (!apiKey) {
         new Notice("Add your OpenAI API key in FJG Objective Manager or Agenda Capture settings before recording.");
         return;
@@ -167,7 +167,7 @@ export class CaptureModal extends Modal {
 
     try {
       const audio = await this.recorder!.stop();
-      const apiKey = await captureKey(this.app, this.plugin.settings.openaiApiKey);
+      const apiKey = await captureKey(this.app, this.plugin.settings.openaiApiKey, this.plugin.settings.useEmailCaptureKey);
       let transcript = await transcribeWhisper(audio, apiKey);
 
       if (this.plugin.settings.anthropicApiKey && transcript) {
