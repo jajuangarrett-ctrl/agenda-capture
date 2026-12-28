@@ -1,3 +1,8 @@
+# 0.11.6
+
+- Show open action People assignments alongside objective and Markdown items, independently of the parent’s agenda selection. Close or unassign an action in Objective Manager to remove it.
+- Open objective or an action’s parent directly in Vault Control Center; do not open ordinary note tabs. Retain ordinary agenda topics and print behavior.
+
 # 0.11.4
 
 - Print and save objectives as ordinary numbered agenda rows, with no Objective label or Open objective button. Keep the controls in Agenda Center itself.

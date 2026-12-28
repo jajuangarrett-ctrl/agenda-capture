@@ -1,4 +1,5 @@
 import { mergeObjectiveAgendas } from "./objective-agendas";
+import { openAgendaObjectiveInVcc } from "./open-in-vcc";
 import { ItemView, Notice, Platform, setIcon, TFile, WorkspaceLeaf } from "obsidian";
 import type AgendaCapturePlugin from "../main";
 import { getAgendaKind, parseOpenAgendaTasks, type PublishedAgendaMember } from "./publishData";
@@ -15,6 +16,7 @@ export class AgendaDashboardView extends ItemView {
   private selected = "";
   private query = "";
   private loading = false;
+  private refreshAgain = false;
   private refreshMessage = "";
   private titles = new Map<string, string>();
   private meetingMonth = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -33,6 +35,7 @@ export class AgendaDashboardView extends ItemView {
 
   async refresh(manual = false): Promise<void> {
     if (this.loading) {
+      this.refreshAgain = true;
       if (manual) new Notice("Agenda refresh is already in progress.");
       return;
     }
@@ -63,7 +66,8 @@ export class AgendaDashboardView extends ItemView {
       if (manual) {
         const tasks = this.agendas.flatMap(agenda => agenda.tasks);
         const objectives = tasks.filter(task => task.source === 'objective').length;
-        this.refreshMessage = `Refreshed ${this.agendas.length} agendas: ${tasks.length - objectives} agenda topics and ${objectives} objective entries. ${objectives === 0 ? 'To include an objective, enable Show on agendas in its People picker and save.' : ''}`.trim();
+        const actions = tasks.filter(task => task.source === 'action').length;
+        this.refreshMessage = `Refreshed ${this.agendas.length} agendas: ${tasks.length - objectives - actions} agenda topics, ${objectives} objectives and ${actions} actions. ${objectives === 0 ? 'To include an objective, enable Show on agendas in its People picker and save.' : ''}`.trim();
         new Notice(this.refreshMessage);
       }
       this.render();
@@ -72,6 +76,7 @@ export class AgendaDashboardView extends ItemView {
       new Notice(this.refreshMessage);
     } finally {
       this.loading = false;
+      if (this.refreshAgain) {this.refreshAgain=false;void this.refresh();}
     }
   }
 
@@ -189,14 +194,15 @@ export class AgendaDashboardView extends ItemView {
       preview.innerHTML = agendaMarkup(agenda, this.titles.get(agenda.name) || title, this.meetingMonth);
       const rows = preview.querySelectorAll<HTMLElement>('.ag-row');
       agenda.tasks.forEach((task, index) => {
-        if (task.source === 'objective') {
-          const label = rows[index].createSpan({text:'Objective', cls:'ag-objective-label'});
-          label.setAttribute('title', 'Included through Show on agendas in Objective Manager');
-          const open = rows[index].createEl('button', {text:'Open objective', cls:'ag-objective-open', attr:{'aria-label':`Open objective: ${task.title}`}});
+        if (task.source === 'objective' || task.source === 'action') {
+          const isAction=task.source==='action';
+          const label = rows[index].createSpan({text:isAction?`Action · ${task.parentTitle || 'Parent objective'}`:'Objective', cls:'ag-objective-label'+(isAction?' ag-action-label':'')});
+          label.setAttribute('title', isAction?'Included through this action’s People assignment':'Included through Show on agendas in Objective Manager');
+          const open = rows[index].createEl('button', {text:isAction?'Open parent objective':'Open objective', cls:'ag-objective-open', attr:{'aria-label':isAction?`Open parent objective for action: ${task.title}`:`Open objective: ${task.title}`,title:'Open in Vault Control Center'}});
           open.onclick = () => {
-            const file = this.app.vault.getAbstractFileByPath(task.objectivePath || '');
-            if (file instanceof TFile) void this.app.workspace.getLeaf('tab').openFile(file);
-            else new Notice('Objective note not found. Refresh Objective Manager, then Agenda Center.');
+            open.disabled=true;
+            void openAgendaObjectiveInVcc(this.app,task).catch(error=>new Notice(error instanceof Error?error.message:String(error)))
+              .finally(()=>open.disabled=false);
           };
           return;
         }

@@ -26,3 +26,22 @@ describe('Native Agenda Center objective integration', () => {
   expect(JSON.stringify(original)).toBe(before);
  });
 });
+
+describe('Assigned action agenda entries',()=>{
+ const action={id:'same-action',parentId:'parent-one',parentTitle:'Parent objective',title:'Prepare follow-up',people:[' Alex  Lee ','Action Only'],status:'waiting',path:'08 Tasks/Parent/Parent - Objective.md'};
+ it('adds action rows independently with stable parent and action IDs, not duplicate objectives',()=>{
+   const snapshot={version:1,objectives:[objective],actions:[action,action,{...action,parentId:'parent-two',path:'08 Tasks/Other.md'}]};
+   const merged=mergeObjectiveAgendas(roster(),snapshot);
+   const alex=merged.find(a=>a.name==='Alex Lee')!;
+   expect(alex.tasks.filter(t=>t.source==='action')).toHaveLength(2);
+   expect(alex.tasks.find(t=>t.source==='action')).toMatchObject({title:action.title,source:'action',actionId:action.id,objectiveId:action.parentId,parentTitle:action.parentTitle,objectivePath:action.path,sourceIndex:-1});
+   expect(merged.find(a=>a.name==='Action Only')?.tasks).toHaveLength(2);
+   expect(mergeObjectiveAgendas(merged,snapshot).find(a=>a.name==='Alex Lee')?.tasks).toHaveLength(alex.tasks.length);
+   expect(mergeObjectiveAgendas(merged,{version:1,objectives:[objective],actions:[{...action,status:'completed'},{...action,status:'archived'}]}).find(a=>a.name==='Alex Lee')?.tasks.some(t=>t.source==='action')).toBe(false);
+ });
+ it('retains backwards compatible v1 snapshots and rejects malformed action exports',()=>{
+   expect(mergeObjectiveAgendas(roster(),{version:1,objectives:[objective]}).flatMap(a=>a.tasks).some(t=>t.source==='action')).toBe(false);
+   expect(()=>mergeObjectiveAgendas(roster(),{version:1,objectives:[],actions:[{...action,parentId:''}]})).toThrow();
+   expect(()=>mergeObjectiveAgendas(roster(),{version:1,objectives:[],actions:[{...action,path:'../not-in-vault.md'}]})).toThrow();
+ });
+});

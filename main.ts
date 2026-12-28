@@ -89,6 +89,12 @@ export default class AgendaCapturePlugin extends Plugin {
     this.registerEvent(this.app.vault.on("modify", (file) => {
       if (file.path.startsWith(`${this.settings.vaultSubfolder}/`)) this.refreshDashboard();
     }));
+    this.registerEvent(this.app.vault.on("create", (file) => {
+      if (file.path === `${this.settings.vaultSubfolder}/_objectives.json`) this.refreshDashboard();
+    }));
+    this.registerEvent(this.app.vault.on("delete", (file) => {
+      if (file.path === `${this.settings.vaultSubfolder}/_objectives.json`) this.refreshDashboard();
+    }));
 
     this.addSettingTab(new AgendaCaptureSettingTab(this.app, this));
   }

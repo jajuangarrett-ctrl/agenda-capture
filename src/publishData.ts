@@ -5,8 +5,11 @@ export interface PublishedAgendaTask {
   priority: "" | "High impact";
   category: string;
   sourceIndex: number;
-  source?: "objective";
+  source?: "objective" | "action";
   objectivePath?: string;
+  objectiveId?: string;
+  actionId?: string;
+  parentTitle?: string;
   tags?: string[];
   raw?: string;
 }
