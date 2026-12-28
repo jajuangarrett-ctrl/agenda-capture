@@ -1,3 +1,7 @@
+# 0.11.7
+
+- Improve Agenda Center contrast in dark and light themes: readable summary metrics, people labels, counts, input fields and action buttons. Preserve the white agenda preview and existing print/PDF formatting.
+
 # 0.11.6
 
 - Show open action People assignments alongside objective and Markdown items, independently of the parent’s agenda selection. Close or unassign an action in Objective Manager to remove it.

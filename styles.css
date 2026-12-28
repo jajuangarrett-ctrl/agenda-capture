@@ -120,3 +120,131 @@
   .ag-action-label { max-width:100%; flex:1 1 100%; padding-left:35px; }
   .ag-objective-open { min-height:44px; }
 }
+
+/* Keep the interactive dashboard theme-aware and isolate the white paper preview.
+   Explicit foreground/background pairs prevent inherited Obsidian theme colors
+   from making counts, labels, inputs, and buttons unreadable. Print/PDF styles
+   are deliberately untouched. */
+@media screen {
+  .fjg-agenda-dashboard {
+    --agenda-ui-bg: #f4f7fa;
+    --agenda-ui-panel: #fff;
+    --agenda-ui-fg: #253b4e;
+    --agenda-ui-muted: #4b6174;
+    --agenda-ui-accent: #123e5b;
+    --agenda-ui-border: #c1d0dc;
+    --agenda-ui-hover: #eaf1f6;
+    --agenda-ui-active: #dceaf4;
+    --agenda-ui-button: #123e5b;
+    --agenda-ui-button-hover: #205475;
+    --agenda-ui-button-text: #fff;
+    --agenda-ui-badge: #123e5b;
+    --agenda-ui-badge-text: #fff;
+    --agenda-ui-focus: #156ca1;
+    background: var(--agenda-ui-bg) !important;
+    color: var(--agenda-ui-fg) !important;
+    --agenda-line: var(--agenda-ui-border);
+  }
+  .theme-dark:not(.fjg-vcc-shell-enabled.fjg-vcc-theme-light) .fjg-agenda-dashboard,
+  .fjg-vcc-shell-enabled.fjg-vcc-theme-dark .fjg-agenda-dashboard {
+    --agenda-ui-bg: #10172d;
+    --agenda-ui-panel: #19233e;
+    --agenda-ui-fg: #f2f5ff;
+    --agenda-ui-muted: #b8c7e0;
+    --agenda-ui-accent: #9cddff;
+    --agenda-ui-border: #475b82;
+    --agenda-ui-hover: #263858;
+    --agenda-ui-active: #2c4064;
+    --agenda-ui-button: #2b4372;
+    --agenda-ui-button-hover: #3d588b;
+    --agenda-ui-button-text: #fff;
+    --agenda-ui-badge: #a2dcff;
+    --agenda-ui-badge-text: #10233b;
+    --agenda-ui-focus: #a2dcff;
+  }
+  .fjg-agenda-dashboard .agenda-summary,
+  .fjg-agenda-dashboard .agenda-metric {
+    color: var(--agenda-ui-fg) !important;
+    background: transparent !important;
+  }
+  .fjg-agenda-dashboard .agenda-metric strong { color: var(--agenda-ui-accent) !important; }
+  .fjg-agenda-dashboard .agenda-metric span { color: var(--agenda-ui-muted) !important; }
+  .fjg-agenda-dashboard :is(.agenda-rail, .agenda-main, .agenda-panel-heading, .agenda-pdf-result) {
+    background: var(--agenda-ui-panel) !important;
+    color: var(--agenda-ui-fg) !important;
+    border-color: var(--agenda-ui-border);
+  }
+  .fjg-agenda-dashboard .agenda-rail h2,
+  .fjg-agenda-dashboard .agenda-rail-name { color: var(--agenda-ui-fg) !important; }
+  .fjg-agenda-dashboard :is(.agenda-rail-kind, .agenda-export-fields label, .agenda-empty) {
+    color: var(--agenda-ui-muted) !important;
+  }
+  .fjg-agenda-dashboard .agenda-rail-row {
+    background: var(--agenda-ui-panel) !important;
+    color: var(--agenda-ui-fg) !important;
+  }
+  .fjg-agenda-dashboard .agenda-rail-row:hover { background: var(--agenda-ui-hover) !important; }
+  .fjg-agenda-dashboard .agenda-rail-row.is-active {
+    background: var(--agenda-ui-active) !important;
+    box-shadow: inset 3px 0 #ed7926 !important;
+  }
+  .fjg-agenda-dashboard .agenda-count {
+    background: var(--agenda-ui-badge) !important;
+    color: var(--agenda-ui-badge-text) !important;
+  }
+  .fjg-agenda-dashboard :is(.agenda-rail, .agenda-export-fields) input {
+    color: var(--agenda-ui-fg) !important;
+    background: var(--agenda-ui-bg) !important;
+    border: 1px solid var(--agenda-ui-border) !important;
+    border-radius: 6px;
+    min-height: 36px;
+  }
+  .fjg-agenda-dashboard :is(.agenda-rail, .agenda-export-fields) input::placeholder {
+    color: var(--agenda-ui-muted) !important;
+    opacity: 1 !important;
+  }
+  .fjg-agenda-dashboard :is(.agenda-header-actions, .agenda-panel-actions) button {
+    color: var(--agenda-ui-button-text) !important;
+    background: var(--agenda-ui-button) !important;
+    border: 1px solid var(--agenda-ui-border) !important;
+  }
+  .fjg-agenda-dashboard :is(.agenda-header-actions, .agenda-panel-actions) button:hover:not(:disabled) {
+    background: var(--agenda-ui-button-hover) !important;
+  }
+  .fjg-agenda-dashboard .agenda-header-actions .agenda-talk-button {
+    background: #ed7926 !important;
+    color: #14243a !important;
+  }
+  .fjg-agenda-dashboard .agenda-refresh-status { color: #fff !important; }
+  .fjg-agenda-dashboard :is(button, input, a):focus-visible {
+    outline: 2px solid var(--agenda-ui-focus) !important;
+    outline-offset: 2px;
+  }
+  /* A fixed, readable paper preview even when the surrounding workspace is dark. */
+  .fjg-agenda-dashboard :is(.agenda-document-preview, .ag-sheet) {
+    background: #fff !important;
+    color: #253b4e !important;
+    color-scheme: light;
+  }
+  .fjg-agenda-dashboard .ag-sheet { --agenda-ui-focus: #156ca1; }
+  .fjg-agenda-dashboard .ag-sheet :is(.ag-brand, .ag-title, .ag-date, .ag-number) { color: #fff !important; }
+  .fjg-agenda-dashboard .ag-sheet .ag-banner { background: #0c2b40 !important; }
+  .fjg-agenda-dashboard .ag-sheet .ag-number { background: #123e5b !important; }
+  .fjg-agenda-dashboard .ag-sheet .ag-row { background: #f4f7f9 !important; }
+  .fjg-agenda-dashboard .ag-sheet .ag-row.has-slides { background: #fff8f1 !important; }
+  .fjg-agenda-dashboard .ag-sheet :is(.ag-row-text, .ag-body p) { color: #253b4e !important; }
+  .fjg-agenda-dashboard .ag-sheet :is(.ag-footer, .ag-objective-label) { color: #4b6174 !important; }
+  .fjg-agenda-dashboard .ag-sheet .ag-section { color: #a34409 !important; }
+  .fjg-agenda-dashboard .ag-sheet .ag-slides { background: #a34409 !important; color: #fff !important; }
+  .fjg-agenda-dashboard .ag-sheet .ag-objective-open {
+    background: #123e5b !important;
+    color: #fff !important;
+    border: 1px solid #123e5b !important;
+  }
+  .fjg-agenda-dashboard .ag-sheet .ag-objective-open:hover:not(:disabled) { background: #205475 !important; }
+  .fjg-agenda-dashboard .ag-sheet .ag-complete {
+    background: #fff !important;
+    color: #123e5b !important;
+    border-color: #8da9bd !important;
+  }
+}
